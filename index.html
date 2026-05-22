@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAT GENAP - SMPN 38 BANDAR LAMPUNG</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Mencegah seleksi teks dan fitur bawaan browser seluler untuk mengurangi kecurangan */
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none; /* Mencegah menu popup saat menahan layar lama (Mobile) */
+            -webkit-user-drag: none; /* Mencegah penarikan elemen */
+        }
+        /* Mencegah print halaman */
+        @media print {
+            body { display: none !important; }
+        }
+        /* Kustomisasi scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased relative">
+
+    <!-- LAYAR PENUTUP INSTAN (VEIL) ANTI-SCREENSHOT -->
+    <div id="security-veil" style="display: none;" class="fixed inset-0 bg-red-950 z-[999999] flex flex-col items-center justify-center text-center p-6 text-white h-screen w-screen">
+        <div class="bg-red-100 p-4 rounded-full mb-6">
+            <i data-lucide="shield-alert" class="w-16 h-16 text-red-600 animate-pulse"></i>
+        </div>
+        <h1 class="text-3xl font-black mb-3 text-red-500">SISTEM TERKUNCI!</h1>
+        <p id="security-veil-text" class="text-sm text-red-200 mb-6 font-semibold">Tangkapan layar / Aktivitas ilegal terdeteksi.</p>
+        <div class="bg-red-900/50 p-4 rounded-lg border border-red-800 text-xs text-red-300 max-w-md">
+            Layar ini dimunculkan otomatis untuk memblokir tangkapan kamera/layar. Untuk melindungi kerahasiaan ujian, dilarang merekam atau mengambil gambar layar!
+        </div>
+    </div>
+
+    <!-- HEADER UTAMA -->
+    <header class="bg-blue-900 text-white shadow-md py-4 px-6 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white p-1.5 rounded-full w-10 h-10 flex items-center justify-center font-bold text-blue-900 shadow-inner">
+                    38
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight tracking-wide">SUMATIF AKHIR TAHUN (SAT) GENAP</h1>
+                    <p class="text-xs text-blue-200">SMPN 38 BANDAR LAMPUNG • TA 2025/2026</p>
+                </div>
+            </div>
+            
+            <!-- Info Status Saat Ujian Aktif -->
+            <div id="header-status" class="hidden flex items-center gap-4 bg-blue-950 px-4 py-2 rounded-lg border border-blue-800">
+                <div class="text-right">
+                    <p class="text-xs text-slate-400">Siswa:</p>
+                    <p id="status-student-name" class="text-sm font-semibold text-white">-</p>
+                </div>
+                <div class="h-8 w-px bg-blue-800"></div>
+                <div class="text-center">
+                    <p class="text-xs text-slate-400">Sisa Waktu:</p>
+                    <p id="status-timer" class="text-sm font-mono font-bold text-yellow-400">90:00</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTAINER UTAMA -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 flex flex-col justify-center">
+        
+        <!-- SECTION 1: FORM LOGIN / MULAI UJIAN -->
+        <section id="section-login" class="max-w-md w-full mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 p-8 my-6 transition-all duration-300">
+            <div class="text-center mb-6">
+                <span class="inline-flex p-3 bg-blue-100 text-blue-900 rounded-full mb-3">
+                    <i data-lucide="shield-alert" class="w-8 h-8"></i>
+                </span>
+                <h2 class="text-2xl font-extrabold text-slate-900">Ujian Informatika Kelas 8</h2>
+                <p class="text-sm text-slate-500 mt-1">Sistem Keamanan Ujian Ketat Terintegrasi Kamera & Mikrofon</p>
+            </div>
+
+            <!-- Box Informasi Aturan Ujian -->
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg mb-6 text-xs text-amber-900 leading-relaxed space-y-1.5">
+                <p class="font-bold flex items-center gap-1.5"><i data-lucide="info" class="w-4 h-4"></i> ATURAN PENTING SELAMA UJIAN:</p>
+                <p>• Dilarang keras keluar dari aplikasi, berganti tab, ataupun me-minimize halaman web.</p>
+                <p>• Sistem mendeteksi aktivitas ganti tab secara otomatis. <strong>Batas toleransi kesalahan hanya 3 kali!</strong> Pelanggaran ke-4 akan menyebabkan ujian otomatis ditutup & nilai dikirim.</p>
+                <p>• Kamera & Mikrofon wajib aktif untuk memantau aktivitas pengerjaan. Hasil rekaman akan disimpan di memori perangkat setelah ujian selesai.</p>
+                <p>• Dilarang keras melakukan screenshot halaman ujian.</p>
+            </div>
+
+            <form id="form-start-exam" onsubmit="handleStartExam(event)" class="space-y-4">
+                <div>
+                    <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1">Nama Lengkap Siswa</label>
+                    <input type="text" id="student-name" required placeholder="Masukkan Nama Sesuai Absen..." class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition">
+                </div>
+                <div>
+                    <label for="student-class" class="block text-sm font-bold text-slate-700 mb-1">Kelas</label>
+                    <select id="student-class" required class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition bg-white">
+                        <option value="" disabled selected>Pilih Kelas Anda...</option>
+                        <option value="8 A">Kelas 8 A</option>
+                        <option value="8 B">Kelas 8 B</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold py-3 px-4 rounded-lg shadow-md transition flex items-center justify-center gap-2 text-sm mt-4">
+                    <i data-lucide="video" class="w-4 h-4"></i> Izinkan Kamera & Mulai Ujian
+                </button>
+            </form>
+        </section>
+
+        <!-- SECTION 2: PERSIAPAN KAMERA & AUDIO (POPUP / MODAL IJIN) -->
+        <div id="media-setup-modal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl">
+                <div class="mx-auto w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center">
+                    <i data-lucide="loader" class="w-8 h-8 animate-spin"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Menginisialisasi Kamera & Mikrofon</h3>
+                <p class="text-sm text-slate-500 leading-relaxed">Harap izinkan akses Kamera dan Mikrofon pada browser Anda untuk verifikasi identitas ujian anti-joki.</p>
+                <div class="bg-slate-100 p-3 rounded-lg border border-slate-200 text-left text-xs text-slate-600 space-y-1">
+                    <p class="font-bold flex items-center gap-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5 text-blue-500"></i> Informasi:</p>
+                    <p>Browser akan menampilkan dialog perizinan. Klik <strong>"Allow"</strong> atau <strong>"Izinkan"</strong> agar ujian dapat dimulai.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: AREA UTAMA UJIAN (SOAL & NAVIGASI) -->
+        <section id="section-exam" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 w-full my-4">
+            
+            <!-- PANEL KIRI: MONITOR KAMERA & STATUS PELANGGARAN -->
+            <div class="lg:col-span-3 flex flex-col gap-4">
+                
+                <!-- Monitor Kamera Mini (Klien) -->
+                <div class="bg-white p-4 rounded-xl shadow-md border border-slate-100 flex flex-col items-center">
+                    <div class="text-xs font-semibold text-slate-500 mb-2 flex items-center justify-between w-full">
+                        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse mr-1"></span> KAMERA AKTIF REC</span>
+                        <span id="record-timer" class="font-mono text-slate-400">00:00</span>
+                    </div>
+                    <div class="relative w-full aspect-video bg-slate-950 rounded-lg overflow-hidden border border-slate-200">
+                        <video id="webcam-preview" autoplay muted playsinline class="w-full h-full object-cover scale-x-[-1]"></video>
+                        <div id="no-webcam-placeholder" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-500 bg-slate-900 z-10">
+                            <i data-lucide="camera-off" class="w-8 h-8 mb-2 opacity-60"></i>
+                            <span class="text-[10px] text-center px-2">Kamera Tidak Tersedia / Ditolak</span>
+                        </div>
+                        <div class="absolute bottom-1 right-2 bg-black/60 px-1.5 py-0.5 rounded text-[10px] text-white z-20">Pratinjau Anda</div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-2 text-center">Wajah siswa wajib selalu terlihat di layar selama proses pengerjaan ujian.</p>
+                </div>
+
+                <!-- Monitor Pelanggaran -->
+                <div class="bg-white p-4 rounded-xl shadow-md border border-slate-100">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Status Keamanan</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-lg border border-slate-200">
+                            <span class="text-xs text-slate-600 font-medium">Batas Maks. Teguran</span>
+                            <span class="text-xs font-bold bg-slate-200 px-2 py-0.5 rounded text-slate-800">3 Kali</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2.5 bg-red-50 rounded-lg border border-red-100">
+                            <span class="text-xs text-red-700 font-bold flex items-center gap-1">
+                                <i data-lucide="shield-alert" class="w-4 h-4"></i> Pelanggaran Anda
+                            </span>
+                            <span id="violation-badge" class="text-sm font-bold bg-red-600 px-2.5 py-0.5 rounded-full text-white">0 / 3</span>
+                        </div>
+                        <div class="text-[10px] text-slate-500 leading-relaxed">
+                            Setiap kali keluar aplikasi, berganti tab, meminimalkan browser, atau memicu sistem, hitungan pelanggaran bertambah. Pada angka 3, ujian Anda otomatis didiskualifikasi!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Progres -->
+                <div class="bg-white p-4 rounded-xl shadow-md border border-slate-100 hidden sm:block">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Progress Pengerjaan</h3>
+                    <div class="w-full bg-slate-100 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between items-center mt-2">
+                        <span id="progress-text" class="text-xs text-slate-500 font-semibold">0 / 50 Terjawab</span>
+                        <span id="progress-percent" class="text-xs text-blue-600 font-bold">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL TENGAH: DETAIL SOAL & OPSI JAWABAN -->
+            <div class="lg:col-span-6 flex flex-col gap-4">
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 flex-grow flex flex-col justify-between">
+                    
+                    <div>
+                        <!-- Header Soal (Nomor & Kategori) -->
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-blue-600 text-white font-black px-3.5 py-1.5 rounded-lg text-sm" id="current-question-num">1</span>
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider" id="question-category">SISTEM KOMPUTER</span>
+                            </div>
+                            <span class="text-xs text-blue-600 font-bold bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">Bobot: 2 Poin</span>
+                        </div>
+
+                        <!-- Teks Soal -->
+                        <div class="text-slate-800 text-sm sm:text-base font-semibold leading-relaxed mb-6" id="question-text">
+                            Sedang memuat soal ujian...
+                        </div>
+
+                        <!-- Pilihan Ganda -->
+                        <div class="space-y-3" id="options-container">
+                            <!-- Opsi dinamis dimuat disini -->
+                        </div>
+                    </div>
+
+                    <!-- Navigasi Soal (Bawah) -->
+                    <div class="flex justify-between items-center border-t border-slate-100 pt-5 mt-8 gap-3">
+                        <button id="btn-prev" onclick="navigatePrev()" class="flex items-center gap-1.5 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition select-none disabled:opacity-50">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i> Sebelumnya
+                        </button>
+                        
+                        <button id="btn-ragu" onclick="toggleRagu()" class="flex items-center gap-1.5 px-3.5 py-2.5 bg-amber-100 text-amber-800 hover:bg-amber-200 rounded-lg text-xs font-bold transition select-none">
+                            <i data-lucide="help-circle" class="w-4.5 h-4.5 text-amber-600"></i> Tandai Ragu-Ragu
+                        </button>
+
+                        <button id="btn-next" onclick="navigateNext()" class="flex items-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition select-none">
+                            Selanjutnya <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL KANAN: DAFTAR NAVIGASI SOAL 1-50 -->
+            <div class="lg:col-span-3">
+                <div class="bg-white p-4 rounded-xl shadow-md border border-slate-100 sticky top-24">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center justify-between">
+                        <span>Navigasi Soal (1-50)</span>
+                        <span class="text-[10px] text-blue-500 font-semibold" id="filled-status">0 / 50</span>
+                    </h3>
+
+                    <!-- Grid Angka -->
+                    <div class="grid grid-cols-5 gap-2 max-h-[300px] overflow-y-auto pr-1" id="question-grid">
+                        <!-- Kotak 1-50 akan dimuat secara dinamis -->
+                    </div>
+
+                    <!-- Petunjuk Warna -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[10px] text-slate-500">
+                        <div class="flex items-center gap-1.5">
+                            <span class="inline-block w-3 h-3 bg-blue-600 rounded"></span>
+                            <span>Selesai Diisi</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="inline-block w-3 h-3 bg-amber-500 rounded"></span>
+                            <span>Ragu-Ragu</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="inline-block w-3 h-3 bg-white border border-slate-300 rounded"></span>
+                            <span>Belum Diisi</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="inline-block w-3 h-3 bg-blue-100 border border-blue-400 rounded"></span>
+                            <span>Soal Aktif</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Selesai Ujian -->
+                    <div class="mt-4">
+                        <button onclick="promptFinishExam()" class="w-full py-3 bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white font-bold rounded-lg text-xs tracking-wider uppercase transition shadow-md flex items-center justify-center gap-2">
+                            <i data-lucide="check-square" class="w-4.5 h-4.5"></i> Selesai Ujian
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: AREA MODAL PERINGATAN KECURANGAN (CUSTOM MODAL) -->
+        <div id="violation-modal" class="hidden fixed inset-0 bg-red-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-4 border-2 border-red-500 shadow-2xl">
+                <div class="mx-auto w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center">
+                    <i data-lucide="shield-alert" class="w-10 h-10"></i>
+                </div>
+                <h3 class="text-xl font-black text-red-600">PERINGATAN KECURANGAN!</h3>
+                <div class="text-sm text-slate-700 leading-relaxed space-y-2">
+                    <p>Sistem mendeteksi bahwa Anda berusaha <span class="font-bold text-red-600 underline">keluar dari aplikasi / melakukan screenshot</span>.</p>
+                    <p class="bg-red-50 text-red-800 p-2 rounded text-xs border border-red-100">
+                        Peringatan ke: <strong id="modal-violation-count" class="text-base">0</strong> dari maksimal <strong class="text-base">3</strong> kali.
+                    </p>
+                    <p class="text-xs font-semibold text-slate-500">Apabila Anda mencapai batas maksimal, ujian Anda otomatis akan ditutup dan dinilai nol!</p>
+                </div>
+                <button onclick="closeViolationModal()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs tracking-wide transition shadow-md">
+                    SAYA MENGERTI, KEMBALI KE UJIAN
+                </button>
+            </div>
+        </div>
+
+        <!-- SECTION 5: AREA MODAL KONFIRMASI SEBELUM SUBMIT -->
+        <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl">
+                <div class="mx-auto w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center">
+                    <i data-lucide="help-circle" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Konfirmasi Selesai Ujian?</h3>
+                <p id="confirm-modal-text" class="text-sm text-slate-500 leading-relaxed">Apakah Anda yakin ingin menyelesaikan ujian ini? Jawaban yang sudah dikirim tidak dapat diubah lagi.</p>
+                <div id="unanswered-warning" class="hidden bg-red-50 text-red-800 p-3 rounded-lg text-xs font-semibold text-left border border-red-100 flex items-start gap-2">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600 shrink-0"></i>
+                    <div>
+                        <p>PERINGATAN!</p>
+                        <p id="unanswered-count-text">Masih ada beberapa soal yang belum dikerjakan. Harap periksa kembali.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="closeConfirmModal()" class="py-2.5 border border-slate-300 text-slate-700 font-bold rounded-lg text-xs hover:bg-slate-50 transition">
+                        Batal
+                    </button>
+                    <button onclick="forceSubmitExam()" class="py-2.5 bg-red-600 text-white font-bold rounded-lg text-xs hover:bg-red-700 transition">
+                        Ya, Selesai Ujian
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 6: LEMBAR HASIL & PEMBAHASAN UJIAN (HASIL AKHIR) -->
+        <section id="section-result" class="hidden max-w-4xl w-full mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-8 my-6 space-y-8 select-none">
+            
+            <!-- Box Skor Atas -->
+            <div class="text-center pb-6 border-b border-slate-200">
+                <div class="inline-flex p-3 bg-emerald-100 text-emerald-800 rounded-full mb-3">
+                    <i data-lucide="trophy" class="w-10 h-10"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Ujian Telah Selesai</h2>
+                <p class="text-xs text-slate-500 mt-1">Sistem Telah Berhasil Merekam Seluruh Jawaban Anda.</p>
+                
+                <!-- ID/Data Siswa -->
+                <div class="mt-4 flex flex-wrap justify-center gap-4 text-xs font-semibold text-slate-600">
+                    <div class="bg-slate-100 px-3 py-1.5 rounded-md flex items-center gap-1.5">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-500"></i> Nama: <span id="res-student-name" class="text-slate-900 font-bold">-</span>
+                    </div>
+                    <div class="bg-slate-100 px-3 py-1.5 rounded-md flex items-center gap-1.5">
+                        <i data-lucide="hash" class="w-4 h-4 text-slate-500"></i> Kelas: <span id="res-student-class" class="text-slate-900 font-bold">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tiga Metrik Utama -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Hasil Benar / Salah</p>
+                    <p class="text-xl font-extrabold mt-1 text-slate-800">
+                        <span class="text-emerald-600" id="res-correct-count">0</span> Benar / 
+                        <span class="text-red-600" id="res-wrong-count">0</span> Salah
+                    </p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 text-center">
+                    <p class="text-xs font-bold text-blue-500 uppercase tracking-wider">Nilai Akhir Siswa</p>
+                    <p class="text-3xl font-black mt-1 text-blue-900" id="res-score">0</p>
+                    <p class="text-[9px] text-blue-500 font-medium">Batas Lulus (KKM/KKTP): 75</p>
+                </div>
+                <div class="bg-red-50 p-4 rounded-xl border border-red-100 text-center">
+                    <p class="text-xs font-bold text-red-500 uppercase tracking-wider">Status Kecurangan</p>
+                    <p class="text-sm font-extrabold mt-1.5 text-red-700" id="res-cheat-status">Tidak Terdeteksi</p>
+                    <p class="text-[9px] text-red-500 font-medium cursor-pointer underline flex justify-center items-center gap-1 mt-0.5" onclick="showViolationLogs()">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i> Lihat Riwayat Log Pelanggaran
+                    </p>
+                </div>
+            </div>
+
+            <!-- Catatan Unduhan Video Mengajar -->
+            <div id="video-download-banner" class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-indigo-900">
+                <div class="flex items-start gap-2.5">
+                    <i data-lucide="video" class="w-5 h-5 text-indigo-600 mt-0.5 shrink-0"></i>
+                    <div>
+                        <p class="font-bold">File Rekaman Video Pengawasan Tersedia!</p>
+                        <p class="text-[11px] text-indigo-700">Silakan unduh hasil rekaman pengerjaan ujian Anda di samping ini sebagai bukti pengerjaan jujur Anda.</p>
+                    </div>
+                </div>
+                <button id="btn-download-video" class="px-4 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition flex items-center gap-1.5 whitespace-nowrap active:scale-95 disabled:opacity-50">
+                    <i data-lucide="download" class="w-4 h-4"></i> Unduh Rekaman
+                </button>
+            </div>
+
+            <!-- DAFTAR LOG PELANGGARAN DETIL -->
+            <div id="violation-log-box" class="hidden bg-rose-50 border border-rose-200 p-4 rounded-xl space-y-2">
+                <h4 class="text-xs font-bold text-rose-800 uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4"></i> Rincian Log Pelanggaran Selama Ujian:
+                </h4>
+                <ul id="violation-log-list" class="text-xs text-rose-700 space-y-1 list-disc list-inside">
+                    <!-- Detil diisi lewat JS -->
+                </ul>
+            </div>
+
+            <!-- PROTEKSI DAN JAMINAN PRIVASI -->
+            <div class="bg-red-50 border-l-4 border-red-600 p-3.5 rounded-r-lg text-xs text-red-800">
+                <p class="font-bold">DILARANG MENGAMBIL SCREENSHOT ATAU MEMBAGIKAN HALAMAN INI!</p>
+                <p class="mt-0.5">Sistem akan otomatis mengeluarkan Anda ke halaman awal jika terdeteksi aktivitas screenshot layar.</p>
+            </div>
+
+            <!-- REVIEW DAN PEMBAHASAN DETIL SOAL (1-50) -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2">Analisis Pembahasan Soal Ujian:</h3>
+                <div id="review-questions-container" class="space-y-6">
+                    <!-- Pembahasan Soal dinamis dimuat disini -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER UTAMA -->
+    <footer class="bg-slate-900 text-slate-400 py-6 px-4 border-t border-slate-800 text-xs mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="text-center md:text-left">
+                <p class="font-semibold text-slate-300">Sumatif Akhir Tahun Mandiri Anti-Kecurangan</p>
+                <p>© 2026 Tim IT SMPN 38 Bandar Lampung. All rights reserved.</p>
+            </div>
+            <div class="flex items-center gap-4 text-slate-400 text-[11px]">
+                <span>Sistem: Kurikulum Merdeka</span>
+                <span>•</span>
+                <span>Informatika Kelas VIII</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AUDIO PLAYER UNTUK PERINGATAN (OPSIONAL - SUARA BEEP) -->
+    <audio id="beep-sound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav" preload="auto"></audio>
+
+    <!-- SCRIPT JAVASCRIPT UTAMA -->
+    <script>
+        // ----------------- KONFIGURASI WEB APP GOOGLE SPREADSHEET -----------------
+        const SPREADSHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwzp5Xi4Qf5ayQCqXLGO87JkO421vlPQzpFz7U6ovA27q9rAbM8L_P-ymvxpFe7Mb6RzQ/exec"; 
+
+        // ----------------- BANK SOAL (50 SOAL INFORMATIKA KELAS 8) -----------------
+        const questions = [
+            // == Bab 1: Sistem Komputer dan Jaringan Internet (No 1-15) ==
+            {
+                category: "SISTEM KOMPUTER",
+                question: "Komponen perangkat keras komputer yang berfungsi untuk melakukan perhitungan aritmatika dan logika dalam pemrosesan data disebut...",
+                options: ["Control Unit (CU)", "Arithmetic Logic Unit (ALU)", "Random Access Memory (RAM)", "Register"],
+                correct: 1,
+                reason: "ALU (Arithmetic Logic Unit) adalah bagian dari CPU yang bertugas khusus untuk melakukan operasi hitung matematika dan pembandingan logika."
+            },
+            {
+                category: "SISTEM KOMPUTER",
+                question: "Mengapa RAM disebut memori yang bersifat volatile?",
+                options: [
+                    "Karena harganya sangat mahal",
+                    "Karena data di dalamnya tetap tersimpan meskipun komputer dimatikan",
+                    "Karena data di dalamnya akan hilang apabila aliran listrik komputer terputus",
+                    "Karena memiliki kapasitas penyimpanan yang sangat besar melebihi harddisk"
+                ],
+                correct: 2,
+                reason: "Volatile berarti memori tersebut membutuhkan daya listrik untuk menjaga datanya. Jika listrik mati, semua data di dalam RAM hilang."
+            },
+            {
+                category: "SISTEM KOMPUTER",
+                question: "Jenis memori sekunder yang menggunakan piringan magnetik yang berputar untuk membaca dan menulis data adalah...",
+                options: ["SSD (Solid State Drive)", "HDD (Hard Disk Drive)", "Flashdisk", "EEPROM"],
+                correct: 1,
+                reason: "HDD mengandalkan piringan magnetik (platter) yang berputar dengan motor mekanik, berbeda dengan SSD yang menggunakan sirkuit chip flash."
+            },
+            {
+                category: "SISTEM KOMPUTER",
+                question: "Ketika Anda menekan tombol daya (power) komputer, sistem operasi dimuat dari penyimpanan sekunder ke RAM melalui proses awal yang disebut...",
+                options: ["Booting", "Slicing", "Defragmenting", "Overclocking"],
+                correct: 0,
+                reason: "Booting adalah proses menyalakan komputer dan memuat sistem operasi ke dalam RAM utama agar siap digunakan pengguna."
+            },
+            {
+                category: "SISTEM KOMPUTER",
+                question: "Gerbang logika dasar yang hanya menghasilkan keluaran berlogika 1 jika semua masukan (input) bernilai 1 adalah...",
+                options: ["OR", "AND", "NOT", "XOR"],
+                correct: 1,
+                reason: "Gerbang AND bertindak seperti perkalian biner. Hasil akhir hanya 1 jika seluruh inputnya bernilai 1."
+            },
+            {
+                category: "SISTEM KOMPUTER",
+                question: "Jenis printer yang menggunakan tinta cair untuk mencetak dokumen ke atas kertas adalah...",
+                options: ["Printer Laser", "Printer Inkjet", "Printer Dot Matrix", "Printer Thermal"],
+                correct: 1,
+                reason: "Printer inkjet menggunakan katrid berisi tinta cair (ink) yang disemprotkan ke kertas, berbeda dengan laser yang menggunakan bubuk toner."
+            },
+            {
+                category: "SISTEM KOMPUTER",
+                question: "Perangkat lunak utama yang mengelola seluruh sumber daya perangkat keras dan menyediakan layanan umum untuk program aplikasi di komputer adalah...",
+                options: ["Sistem Operasi (OS)", "Perangkat Lunak Aplikasi", "Utility Software", "Firmware"],
+                correct: 0,
+                reason: "Sistem Operasi (contoh: Windows, macOS, Linux) bertindak sebagai jembatan yang menghubungkan pengguna, perangkat keras, dan perangkat lunak."
+            },
+            {
+                category: "JARINGAN KOMPUTER & INTERNET",
+                question: "Skema jaringan nirkabel jarak pendek yang biasa digunakan untuk menghubungkan smartphone dengan wireless earphone menggunakan teknologi...",
+                options: ["Wi-Fi", "Bluetooth", "Li-Fi", "Satelit"],
+                correct: 1,
+                reason: "Bluetooth didesain khusus sebagai WPAN (Wireless Personal Area Network) berdaya rendah untuk koneksi jarak sangat dekat."
+            },
+            {
+                category: "JARINGAN KOMPUTER & INTERNET",
+                question: "Alamat unik berupa susunan angka yang dimiliki oleh setiap perangkat komputer agar dapat saling berkomunikasi di jaringan internet global disebut...",
+                options: ["MAC Address", "URL Address", "IP Address", "SMTP Address"],
+                correct: 2,
+                reason: "IP Address (Internet Protocol Address) adalah identitas numerik unik bagi tiap host dalam suatu jaringan komputer berbasis TCP/IP."
+            },
+            {
+                category: "JARINGAN KOMPUTER & INTERNET",
+                question: "Perangkat keras jaringan yang bertugas menentukan rute terbaik dalam mengirimkan paket data dari satu jaringan lokal ke jaringan lainnya disebut...",
+                options: ["Switch", "Hub", "Router", "Modem"],
+                correct: 2,
+                reason: "Router bertindak sebagai pengatur rute (routing) paket data antar-jaringan komputer yang berbeda segmen."
+            },
+            {
+                category: "JARINGAN KOMPUTER & INTERNET",
+                question: "Protokol keamanan nirkabel yang paling aman untuk jaringan Wi-Fi saat ini adalah...",
+                options: ["WEP", "WPA", "WPA2/WPA3", "WPS"],
+                correct: 2,
+                reason: "WPA3 adalah standar enkripsi pengamanan Wi-Fi terbaru dan paling tangguh dibandingkan WEP (yang mudah dibobol) dan WPA generasi lama."
+            },
+            {
+                category: "JARINGAN KOMPUTER & INTERNET",
+                question: "Satuan kecepatan transfer data dalam jaringan internet dinyatakan dalam bentuk...",
+                options: ["Kilobyte (KB)", "Hertz (Hz)", "Bits per second (bps)", "Volt (V)"],
+                correct: 2,
+                reason: "Kecepatan transmisi jaringan dihitung berdasarkan jumlah bit data yang dapat dialirkan per detiknya (bits per second / bps)."
+            },
+            {
+                category: "JARINGAN KOMPUTER & INTERNET",
+                question: "Layanan sistem pada internet yang menerjemahkan nama domain situs web (seperti www.google.com) menjadi alamat IP angka agar mudah diakses komputer disebut...",
+                options: ["DHCP", "DNS (Domain Name System)", "FTP", "HTTP"],
+                correct: 1,
+                reason: "DNS ibarat buku telepon internet yang menerjemahkan nama domain yang mudah dibaca manusia menjadi alamat IP numerik."
+            },
+            {
+                category: "JARINGAN KOMPUTER & INTERNET",
+                question: "Topologi jaringan komputer yang menghubungkan seluruh komputer pada satu jalur kabel utama secara linier disebut...",
+                options: ["Topologi Bintang (Star)", "Topologi Cincin (Ring)", "Topologi Bus", "Topologi Mesh"],
+                correct: 2,
+                reason: "Pada topologi Bus, semua node/perangkat terhubung langsung pada satu kabel tunggal pembawa data (backbone)."
+            },
+            {
+                category: "JARINGAN KOMPUTER & INTERNET",
+                question: "Perangkat yang digunakan untuk memodulasi sinyal digital komputer menjadi sinyal analog untuk ditransmisikan lewat kabel telepon (dan sebaliknya) adalah...",
+                options: ["Access Point", "Switch", "Modem", "Repeater"],
+                correct: 2,
+                reason: "Modem singkatan dari Modulator-Demodulator yang berfungsi menerjemahkan sinyal analog dari ISP ke sinyal digital komputer."
+            },
+            
+            // == Bab 2: Analisis Data (No 16-30) ==
+            {
+                category: "ANALISIS DATA",
+                question: "Format file teks sederhana yang paling sering digunakan untuk pertukaran data tabular karena kompatibilitas tingginya adalah...",
+                options: [".exe", ".docx", ".csv (Comma Separated Values)", ".pdf"],
+                correct: 2,
+                reason: "CSV memisahkan setiap kolom data menggunakan tanda koma, sehingga sangat ringan dan mudah dibaca oleh berbagai aplikasi pengolah data."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Pada aplikasi pengolah angka (Spreadsheet), fungsi yang digunakan untuk mencari rata-rata dari sekumpulan data numerik adalah...",
+                options: ["SUM", "COUNT", "AVERAGE", "MIN"],
+                correct: 2,
+                reason: "Fungsi AVERAGE digunakan khusus untuk menjumlahkan sekumpulan data lalu membaginya dengan jumlah data tersebut."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Fungsi formula spreadsheet yang digunakan untuk menjumlahkan data numerik berdasarkan kriteria tertentu saja adalah...",
+                options: ["SUM", "SUMIF", "COUNTIF", "VLOOKUP"],
+                correct: 1,
+                reason: "SUMIF menjumlahkan nilai sel yang memenuhi satu kriteria atau syarat spesifik yang kita tentukan."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Manakah penulisan rumus fungsi pencarian VLOOKUP yang benar pada spreadsheet?",
+                options: [
+                    "=VLOOKUP(range_pencarian; nilai_kunci; indeks_kolom)",
+                    "=VLOOKUP(nilai_kunci; range_tabel; indeks_kolom; [range_lookup])",
+                    "=VLOOKUP(indeks_kolom; nilai_kunci; range_tabel)",
+                    "=VLOOKUP(range_lookup; indeks_kolom)"
+                ],
+                correct: 1,
+                reason: "Sintaks standar VLOOKUP adalah mencari 'nilai_kunci' di kolom pertama 'range_tabel', lalu mengembalikan nilai dari baris yang sama di 'indeks_kolom'."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Visualisasi data terbaik yang digunakan untuk menggambarkan tren naik turunnya suatu nilai dari waktu ke waktu secara kontinu adalah...",
+                options: ["Diagram Lingkaran (Pie Chart)", "Diagram Garis (Line Chart)", "Diagram Batang (Bar Chart)", "Scatter Plot"],
+                correct: 1,
+                reason: "Line chart atau diagram garis sangat cocok untuk menampilkan visualisasi data yang berkesinambungan/tren dalam rentang waktu tertentu."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Proses membuang data duplikat, memperbaiki penulisan format yang salah, atau mengisi data kosong sebelum dianalisis disebut...",
+                options: ["Data Collecting", "Data Cleaning", "Data Visualizing", "Data Archiving"],
+                correct: 1,
+                reason: "Data cleaning (pembersihan data) memastikan bahwa dataset bersih dari eror, duplikasi, dan inkonsistensi sebelum diproses lebih lanjut."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Alat bantu analisis data interaktif di Excel/Spreadsheet yang berfungsi untuk merangkum, menyaring, dan menyusun ribuan baris data dengan cepat adalah...",
+                options: ["Chart Builder", "Macro", "Pivot Table", "Mail Merge"],
+                correct: 2,
+                reason: "Pivot Table mempermudah meringkas ribuan baris data kompleks hanya dengan menyeret kolom (drag-and-drop) ke baris, kolom, atau filter."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Manakah dari berikut ini yang merupakan contoh dari data kuantitatif?",
+                options: ["Warna favorit siswa", "Nama lengkap siswa", "Tinggi badan siswa (dalam cm)", "Ekstrakulikuler yang diikuti"],
+                correct: 2,
+                reason: "Data kuantitatif bernilai numerik/angka konkret yang dapat diukur secara eksak dan dapat dikenai operasi matematika."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Operasi pengurutan data dari nilai terkecil hingga terbesar pada spreadsheet disebut dengan pengurutan...",
+                options: ["Descending", "Ascending", "Slicing", "Filtering"],
+                correct: 1,
+                reason: "Ascending berarti mengurutkan menaik (A ke Z, atau angka terkecil ke terbesar). Sebaliknya adalah Descending."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Sistem bilangan desimal berbasis 10 menggunakan angka 0 sampai 9. Sistem bilangan biner yang digunakan komputer hanya berbasis 2 yaitu...",
+                options: ["0 dan 2", "1 dan 2", "0 dan 1", "-1 dan 1"],
+                correct: 2,
+                reason: "Biner merepresentasikan dua kondisi listrik komputer: mati (0) dan hidup (1)."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Fitur dalam spreadsheet yang digunakan untuk menyorot atau memberikan warna khusus pada sel yang memenuhi kriteria tertentu (misalnya nilai kurang dari 75) secara otomatis adalah...",
+                options: ["Data Validation", "Conditional Formatting", "Format Painter", "Cell Styles"],
+                correct: 1,
+                reason: "Conditional Formatting (Pemformatan Bersyarat) memberikan warna atau ikon otomatis pada sel berdasarkan aturan nilai yang telah ditentukan."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Fungsi logika pada spreadsheet yang digunakan untuk menguji suatu kondisi dan menampilkan hasil satu nilai jika kondisi BENAR, dan nilai lain jika SALAH adalah...",
+                options: ["AND", "OR", "IF", "NOT"],
+                correct: 2,
+                reason: "Fungsi IF mengevaluasi kondisi secara logis dan mengontrol keluaran data berdasarkan terpenuhi atau tidaknya kondisi tersebut."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Apa yang terjadi jika kita menuliskan rumus =COUNT(A1:A5) pada sekumpulan sel yang memuat campuran nilai angka dan teks kata?",
+                options: [
+                    "Menghitung semua sel yang berisi teks maupun angka",
+                    "Menghitung HANYA sel yang berisi nilai angka/numerik",
+                    "Menghitung HANYA sel yang berisi teks huruf",
+                    "Akan menghasilkan pesan error #VALUE!"
+                ],
+                correct: 1,
+                reason: "Fungsi COUNT secara spesifik hanya menghitung total sel yang memuat data berjenis angka murni dalam rentang tertentu."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Kumpulan data yang sangat besar, kompleks, dan terus bertambah dengan cepat setiap detiknya (seperti log internet global), yang sulit diproses menggunakan alat basis data tradisional disebut...",
+                options: ["Database Relasional", "Big Data", "Cloud Storage", "Data Warehouse"],
+                correct: 1,
+                reason: "Big Data merujuk pada himpunan data yang ukurannya teramat besar dengan variasi jenis yang sangat kompleks."
+            },
+            {
+                category: "ANALISIS DATA",
+                question: "Simbol apakah yang digunakan untuk mengunci baris atau kolom dalam referensi sel absolut (contoh: pemanggilan $A$1) agar posisinya tidak bergeser saat di-copy ke sel lain?",
+                options: ["#", "&", "$", "@"],
+                correct: 2,
+                reason: "Simbol $ (Dollar) mengubah referensi sel menjadi absolut (terkunci), mencegah perubahan referensi baris atau kolom saat sel disalin."
+            },
+
+            // == Bab 3: Dampak Sosial Informatika (No 31-50) ==
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Kesenjangan sosial-ekonomi yang terjadi akibat perbedaan akses internet dan penguasaan teknologi informasi antar-wilayah disebut...",
+                options: ["Kesenjangan Global", "Digital Divide (Kesenjangan Digital)", "Krisis Siber", "Kemiskinan Informasi"],
+                correct: 1,
+                reason: "Digital divide menggambarkan jurang pemisah antara kelompok masyarakat yang memiliki akses teknologi modern dengan yang tidak."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Tindakan kriminal menyebarkan berita bohong atau informasi tidak benar secara sengaja di internet disebut...",
+                options: ["Cyberbullying", "Phishing", "Penyebaran Hoaks", "Plagiarisme"],
+                correct: 2,
+                reason: "Hoaks adalah berita palsu yang sengaja dirancang untuk memanipulasi opini publik dan menimbulkan keresahan."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Mengambil karya tulis, ide, atau desain orang lain secara tidak sah lalu mengeklaimnya sebagai milik sendiri disebut...",
+                options: ["Piracy", "Plagiarisme", "Hacking", "Identity Theft"],
+                correct: 1,
+                reason: "Plagiarisme melanggar etika akademis dan hak cipta intelektual karena mencuri kreasi pemikiran orang lain."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Undang-Undang di Indonesia yang mengatur tentang pemanfaatan teknologi informasi dan transaksi elektronik adalah...",
+                options: ["UU Ketenagakerjaan", "UU ITE (Informasi dan Transaksi Elektronik)", "UU Hak Cipta", "UU Pornografi"],
+                correct: 1,
+                reason: "UU ITE mengatur hukum segala aktivitas digital, kejahatan siber, transaksi elektronik, dan penyebaran konten ilegal di internet."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Kejahatan dunia maya berupa pencurian data sensitif pengguna (seperti PIN, kata sandi, kartu kredit) melalui situs web palsu yang sangat mirip situs aslinya disebut...",
+                options: ["Spamming", "Phishing", "DDoS", "Ransomware"],
+                correct: 1,
+                reason: "Phishing berasal dari kata 'fishing' (memancing korban) untuk memasukkan kredensial pribadi mereka di form tiruan."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Etika berkomunikasi yang baik di dunia maya sering disebut dengan istilah...",
+                options: ["Netiquette", "Cyber-law", "Digital-rules", "Social-net"],
+                correct: 0,
+                reason: "Netiquette (Network Etiquette) adalah panduan sopan santun dalam berinteraksi di ruang publik internet."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Jenis perangkat lunak perusak (malware) yang mengunci data pengguna dengan enkripsi kuat dan meminta tebusan uang untuk membukanya adalah...",
+                options: ["Adware", "Trojan Horse", "Ransomware", "Spyware"],
+                correct: 2,
+                reason: "Ransomware menyandera file berharga korban dengan enkripsi militer dan memeras mereka untuk membayar tebusan."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Manakah tindakan di bawah ini yang mencerminkan pemanfaatan internet sehat secara bijak di kalangan remaja?",
+                options: [
+                    "Mengunduh film dan game bajakan secara bebas",
+                    "Menggunakan internet untuk mencari referensi tugas sekolah dan mengembangkan keterampilan baru",
+                    "Mengomentari postingan orang lain dengan bahasa kasar secara anonim",
+                    "Membagikan nomor HP pribadi di forum terbuka"
+                ],
+                correct: 1,
+                reason: "Internet sehat berfokus pada efisiensi produktif dan pengembangan diri serta menghindari bahaya siber."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Aktivitas melakukan perundungan, intimidasi, pelecehan, atau ejekan secara terus-menerus melalui platform media sosial disebut...",
+                options: ["Cyber Espionage", "Cyberbullying", "Phishing", "Slandering"],
+                correct: 1,
+                reason: "Cyberbullying merusak kesehatan mental korbannya karena serangan verbal gencar di ranah media sosial digital."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Lisensi yang mengizinkan suatu software untuk dibagikan secara bebas dan kode sumbernya (source code) dapat modifikasi oleh siapa saja adalah...",
+                options: ["Proprietary Software", "Open Source Software", "Shareware", "Commercial Software"],
+                correct: 1,
+                reason: "Open Source memberikan kebebasan akses kode sumber untuk transparansi, kolaborasi, dan modifikasi bersama."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Jejak aktivitas kita di internet berupa riwayat pencarian, komentar, lokasi, foto yang diunggah yang tidak bisa dihapus sepenuhnya disebut...",
+                options: ["Jejak Digital (Digital Footprint)", "Cookie Internet", "Histori Browser", "Metadata Pribadi"],
+                correct: 0,
+                reason: "Jejak digital bersifat abadi di server internet dan dapat dicari kembali, mempengaruhi reputasi masa depan."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Tindakan meretas suatu sistem jaringan komputer secara ilegal untuk merusak data atau mencuri informasi berharga disebut...",
+                options: ["Cracking", "Debugging", "Downloading", "Broadcasting"],
+                correct: 0,
+                reason: "Cracker meretas sistem dengan niat jahat/kriminal merugikan pihak lain, berbeda dengan White-Hat Hacker yang membantu mengamankan sistem."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Mengapa kita tidak diperbolehkan menggunakan kata sandi (password) akun yang terlalu sederhana seperti '12345678'?",
+                options: [
+                    "Karena sulit diingat oleh pemilik akun",
+                    "Karena mudah ditebak oleh peretas menggunakan teknik Brute Force Attack",
+                    "Karena sistem Google akan memblokir otomatis password pendek",
+                    "Karena server memerlukan ruang penyimpanan yang besar untuk password tersebut"
+                ],
+                correct: 1,
+                reason: "Password sederhana sangat rentan diretas dalam hitungan detik oleh kamus peretasan komputer otomatis."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Media penyimpanan awan (Cloud Storage) yang dikembangkan oleh perusahaan Google untuk menyimpan data secara online adalah...",
+                options: ["Dropbox", "OneDrive", "Google Drive", "iCloud"],
+                correct: 2,
+                reason: "Google Drive adalah platform penyimpanan awan andalan Google yang terintegrasi penuh dengan ekosistem Workspace."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Profesi di bidang teknologi informasi yang bertugas merancang dan menganalisis sistem perangkat lunak skala besar agar efisien sesuai kebutuhan bisnis disebut...",
+                options: ["Sistem Analis (System Analyst)", "Network Administrator", "Database Operator", "Hardware Technician"],
+                correct: 0,
+                reason: "System Analyst menganalisis masalah bisnis lalu menerjemahkannya ke dalam desain arsitektur sistem IT yang solutif sebelum dikodekan programmer."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Praktik penggunaan internet atau gawai secara berlebihan dan tak terkendali hingga mengganggu aktivitas kehidupan nyata, jam tidur, dan sosialisasi fisik disebut...",
+                options: ["Digital Nomad", "Kecanduan Internet (Internet Addiction)", "Cyber Sickness", "Doomscrolling"],
+                correct: 1,
+                reason: "Kecanduan internet merupakan gangguan psikologis di era modern dimana seseorang kehilangan kontrol atas durasi penggunaan layar gawai."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Hak eksklusif yang diberikan oleh hukum kepada pencipta atau pemegang hak atas hasil karyanya untuk mengumumkan atau memperbanyak ciptaannya disebut...",
+                options: ["Hak Cipta (Copyright)", "Paten Teknologi", "Merek Dagang (Trademark)", "Rahasia Dagang"],
+                correct: 0,
+                reason: "Hak Cipta melindungi keaslian ekspresi karya (tulisan, lagu, gambar, perangkat lunak) agar tidak disalin sembarangan tanpa izin."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Kebiasaan seseorang yang terus-menerus menggulir (scrolling) halaman lini masa media sosial untuk membaca berita-berita buruk atau negatif yang berdampak pada kesehatan mental disebut...",
+                options: ["Cyberstalking", "Doomscrolling", "Phishing", "Trolling"],
+                correct: 1,
+                reason: "Doomscrolling menjadi kebiasaan negatif di mana seseorang tenggelam pada alur informasi krisis, memicu stres dan kecemasan."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Sebagai pengguna internet, salah satu cara terbaik untuk melindungi privasi pribadi di media sosial adalah...",
+                options: [
+                    "Mengatur visibilitas akun menjadi privat dan membatasi siapa yang bisa melihat status",
+                    "Menerima semua permintaan pertemanan dari akun yang tak dikenal",
+                    "Membagikan lokasi GPS secara real-time setiap saat kepada publik",
+                    "Menggunakan kata sandi yang persis sama untuk seluruh akun"
+                ],
+                correct: 0,
+                reason: "Penyetelan privasi privat membantu menyaring interaksi luar sehingga terhindar dari pengintaian acak (stalking) maupun pencurian identitas."
+            },
+            {
+                category: "DAMPAK SOSIAL INFORMATIKA",
+                question: "Adanya kemudahan berbelanja dan berjualan secara online melalui berbagai platform marketplace dan e-commerce merupakan dampak positif kehadiran informatika di bidang...",
+                options: ["Kesehatan & Medis", "Pendidikan Menengah", "Ekonomi Bisnis", "Sosial Budaya Masyarakat"],
+                correct: 2,
+                reason: "E-Commerce memutar roda perputaran ekonomi dengan mempertemukan penjual dengan jutaan pembeli dari berbagai wilayah."
+            }
+        ];
+
+        // ----------------- STATE APLIKASI -----------------
+        let currentQuestionIndex = 0;
+        let studentAnswers = Array(questions.length).fill(null); // Menyimpan indeks jawaban siswa
+        let raguAnswers = Array(questions.length).fill(false); // Menyimpan status ragu-ragu
+        let violationsCount = 0;
+        const maxViolations = 3;
+        let violationLogs = []; // Mencatat detail waktu dan tipe kecurangan
+        let examTimer = null;
+        let timeRemaining = 90 * 60; // 90 menit dalam detik
+        let examStarted = false;
+        let examFinished = false;
+
+        // Variabel Media Recording
+        let mediaStream = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordStartTime = 0;
+        let recordInterval = null;
+
+        // Inisialisasi awal UI
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setupAntiCheatDetectors();
+        });
+
+        // Play beep sound untuk peringatan pelanggaran
+        function playBeep() {
+            const beep = document.getElementById('beep-sound');
+            if (beep) {
+                beep.currentTime = 0;
+                beep.play().catch(e => {}); // Hindari error jika diblokir browser
+            }
+        }
+
+        // ----------------- ANTI-KECURANGAN (LOGIC UTAMA) -----------------
+        function setupAntiCheatDetectors() {
+            // Mencegah Klik Kanan
+            document.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                handleCheatAttempt("Mencoba klik kanan (Context Menu)");
+            });
+
+            // Mencegah Copy, Cut, Paste
+            document.addEventListener('copy', (e) => {
+                e.preventDefault();
+                handleCheatAttempt("Mencoba menyalin (Copy) teks");
+            });
+            document.addEventListener('cut', (e) => {
+                e.preventDefault();
+                handleCheatAttempt("Mencoba memotong (Cut) teks");
+            });
+            document.addEventListener('paste', (e) => {
+                e.preventDefault();
+                handleCheatAttempt("Mencoba menempel (Paste) teks");
+            });
+
+            // Mencegah Shortcut Berbahaya & Tombol Screenshot (PrintScreen, Snipping Tool, dll)
+            document.addEventListener('keydown', (e) => {
+                const forbiddenKeys = ['F12', 'PrintScreen'];
+                const isCtrlCombo = e.ctrlKey && ['s', 'S', 'p', 'P', 'u', 'U', 'c', 'C', 'v', 'V'].includes(e.key);
+                const isWinShiftS = e.metaKey && e.shiftKey && ['s', 'S'].includes(e.key); // Win+Shift+S (Snipping Tool)
+
+                if (forbiddenKeys.includes(e.key) || isCtrlCombo || isWinShiftS) {
+                    e.preventDefault();
+                    handleCheatAttempt(`Mencoba menggunakan shortcut terlarang/screenshot (${e.key})`);
+                }
+            });
+
+            // Tambahan keamanan untuk PrintScreen (beberapa OS mendeteksinya saat tombol dilepas)
+            document.addEventListener('keyup', (e) => {
+                if (e.key === 'PrintScreen') {
+                    e.preventDefault();
+                    handleCheatAttempt("Mencoba menekan tombol PrintScreen (Screenshot)");
+                }
+            });
+
+            // Deteksi Ganti Tab / Keluar Browser
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    handleCheatAttempt("Meninggalkan tab aplikasi (Ganti Tab / minimize)");
+                }
+            });
+
+            // Deteksi hilangnya fokus (Sangat efektif saat HP membuka overlay screenshot)
+            window.addEventListener('blur', () => {
+                handleCheatAttempt("Browser kehilangan fokus (Pindah ke aplikasi lain / overlay screenshot)");
+            });
+        }
+
+        // Fungsi Penanganan Pusat Kecurangan
+        function handleCheatAttempt(reason) {
+            if (!examStarted) return; // Jika ujian belum mulai (masih di halaman login), abaikan
+
+            if (examStarted && !examFinished) {
+                // Skenario 1: PELANGGARAN SAAT UJIAN BERLANGSUNG
+                logCheatEvent(reason);
+                triggerViolation();
+            } else if (examFinished) {
+                // Skenario 2: PELANGGARAN SETELAH UJIAN (DI HALAMAN HASIL / PEMBAHASAN)
+                // Hancurkan halaman seketika agar hasil screenshot menjadi hitam/merah
+                document.body.innerHTML = `
+                    <div class="fixed inset-0 bg-red-950 text-white flex flex-col items-center justify-center p-6 text-center z-[9999]">
+                        <div class="bg-red-100 p-4 rounded-full mb-6">
+                            <i data-lucide="shield-alert" class="w-16 h-16 text-red-600 animate-pulse"></i>
+                        </div>
+                        <h1 class="text-3xl font-black mb-3 text-red-500">TINDAKAN ILEGAL TERDETEKSI!</h1>
+                        <p class="text-sm text-red-200 mb-6 font-semibold">${reason}</p>
+                        <div class="bg-red-900/50 p-4 rounded-lg border border-red-800 text-xs text-red-300 max-w-md">
+                            Untuk melindungi kerahasiaan soal Kurikulum Merdeka, layar hasil ujian telah dikunci secara otomatis. Layar Anda akan dimuat ulang ke halaman awal.
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+                playBeep();
+                
+                // Mencegah fungsi apa pun berjalan lagi dan me-reload halaman ke login setelah 3.5 detik
+                setTimeout(() => {
+                    window.location.reload();
+                }, 3500);
+            }
+        }
+
+        // Mencatat jenis pelanggaran ke dalam array logs
+        function logCheatEvent(type) {
+            if (!examStarted || examFinished) return;
+            const now = new Date();
+            const timestamp = now.toLocaleTimeString('id-ID');
+            violationLogs.push({ time: timestamp, type: type });
+        }
+
+        // Trigger Peringatan / Diskualifikasi
+        function triggerViolation() {
+            if (!examStarted || examFinished) return;
+            violationsCount++;
+            playBeep();
+
+            // Update UI status pelanggaran
+            const badge = document.getElementById('violation-badge');
+            badge.innerText = `${violationsCount} / ${maxViolations}`;
+            
+            if (violationsCount >= maxViolations) {
+                // Diskualifikasi Otomatis
+                alert("BATAS PELANGGARAN MAKSIMAL TERLAMPAUI! Ujian Anda otomatis dihentikan dan dinilai.");
+                logCheatEvent("Didiskualifikasi otomatis karena melebihi batas 3 pelanggaran.");
+                forceSubmitExam(true);
+            } else {
+                // Tampilkan Modal Peringatan Kustom
+                document.getElementById('modal-violation-count').innerText = violationsCount;
+                document.getElementById('violation-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeViolationModal() {
+            document.getElementById('violation-modal').classList.add('hidden');
+        }
+
+        // ----------------- INISIALISASI KAMERA & AUDIO -----------------
+        async function startMediaRecording() {
+            try {
+                // Minta izin kamera dan audio sekaligus
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 320, height: 240, facingMode: "user" },
+                    audio: true
+                });
+
+                mediaStream = stream;
+                
+                // Tempelkan ke preview video kecil
+                const videoEl = document.getElementById('webcam-preview');
+                videoEl.srcObject = stream;
+
+                // Setup Media Recorder untuk menyimpan video ujian
+                let options = { mimeType: 'video/webm;codecs=vp8,opus' };
+                if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                    options = { mimeType: 'video/mp4' };
+                }
+
+                mediaRecorder = new MediaRecorder(stream, options);
+                recordedChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+
+                // Mulai Merekam
+                mediaRecorder.start(1000); // Record per 1 detik slice
+                recordStartTime = Date.now();
+                
+                // Mulai Hitung Timer Rekaman
+                startRecordTimer();
+
+                return true;
+            } catch (err) {
+                console.error("Gagal mengakses kamera/audio:", err);
+                
+                // [PEMBARUAN]: Tetap izinkan masuk meskipun kamera gagal/ditolak
+                alert("Peringatan: Kamera/Mikrofon tidak terdeteksi atau izin ditolak. Anda tetap dapat melanjutkan ujian, namun hal ini akan dicatat oleh sistem.");
+                logCheatEvent("Sistem: Ujian dimulai TANPA akses Kamera/Mikrofon (Perangkat tidak memadai/Izin ditolak).");
+                
+                // Tampilkan placeholder kamera rusak di UI
+                document.getElementById('webcam-preview').classList.add('hidden');
+                document.getElementById('no-webcam-placeholder').classList.remove('hidden');
+                
+                return true; // Mengembalikan true agar fungsi handleStartExam terus berjalan
+            }
+        }
+
+        function startRecordTimer() {
+            const timerEl = document.getElementById('record-timer');
+            recordInterval = setInterval(() => {
+                const elapsedSec = Math.floor((Date.now() - recordStartTime) / 1000);
+                const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+                const ss = String(elapsedSec % 60).padStart(2, '0');
+                timerEl.innerText = `${mm}:${ss}`;
+            }, 1000);
+        }
+
+        function stopMediaRecording() {
+            if (recordInterval) clearInterval(recordInterval);
+            
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        // Trigger Download Rekaman Video
+        function setupVideoDownloadButton() {
+            const btn = document.getElementById('btn-download-video');
+            const banner = document.getElementById('video-download-banner');
+            
+            // Sembunyikan banner unduhan sepenuhnya jika memang tidak ada video yang berhasil direkam
+            if (recordedChunks.length === 0) {
+                if (banner) banner.classList.add('hidden');
+                return;
+            }
+
+            btn.onclick = () => {
+                if (recordedChunks.length === 0) {
+                    alert("Maaf, rekaman video gagal diproses.");
+                    return;
+                }
+                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `SAT_Informatika_${document.getElementById('student-name').value.replace(/\s+/g, '_')}_${document.getElementById('student-class').value}.webm`;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                }, 100);
+            };
+        }
+
+        // ----------------- PROSES MULAI UJIAN -----------------
+        async function handleStartExam(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('student-name').value.trim();
+            const cls = document.getElementById('student-class').value;
+
+            if (!name) {
+                alert("Harap masukkan nama Anda terlebih dahulu!");
+                return;
+            }
+
+            // Tampilkan modal persiapan
+            document.getElementById('media-setup-modal').classList.remove('hidden');
+
+            // Aktifkan Kamera & Mikrofon
+            const mediaOk = await startMediaRecording();
+            document.getElementById('media-setup-modal').classList.add('hidden');
+
+            if (!mediaOk) return; // Batalkan pengerjaan jika tidak mendapat izin kamera
+
+            // Konfigurasi Mulai
+            examStarted = true;
+            document.getElementById('section-login').classList.add('hidden');
+            document.getElementById('section-exam').classList.remove('hidden');
+            
+            // Atur status header
+            document.getElementById('header-status').classList.remove('hidden');
+            document.getElementById('status-student-name').innerText = `${name} (${cls})`;
+
+            // Memulai timer ujian (90 menit)
+            startExamTimer();
+
+            // Membangun navigasi & load soal pertama
+            buildQuestionGrid();
+            renderQuestion();
+            updateProgress();
+        }
+
+        // ----------------- TIMER UJIAN (90 MENIT) -----------------
+        function startExamTimer() {
+            const timerEl = document.getElementById('status-timer');
+            examTimer = setInterval(() => {
+                timeRemaining--;
+                
+                // Hitung sisa jam, menit, detik
+                const mins = Math.floor(timeRemaining / 60);
+                const secs = timeRemaining % 60;
+                
+                timerEl.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                if (timeRemaining <= 300) {
+                    // Peringatan sisa waktu 5 menit berwarna merah berkedip
+                    timerEl.classList.remove('text-yellow-400');
+                    timerEl.classList.add('text-red-500', 'animate-pulse');
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(examTimer);
+                    alert("Waktu ujian Anda telah habis! Sistem akan mengumpulkan lembar jawaban Anda secara otomatis.");
+                    forceSubmitExam(false);
+                }
+            }, 1000);
+        }
+
+        // ----------------- RENDER DATA SOAL & NAVIGASI -----------------
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            
+            // Update Detail Soal
+            document.getElementById('current-question-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('question-category').innerText = q.category;
+            document.getElementById('question-text').innerText = q.question;
+
+            // Render Pilihan Jawaban
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const alphabet = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const isSelected = studentAnswers[currentQuestionIndex] === idx;
+                
+                const optBtn = document.createElement('button');
+                optBtn.className = `w-full text-left p-4 rounded-xl border-2 transition flex items-center gap-3 active:scale-[0.99] ${
+                    isSelected 
+                    ? 'border-blue-600 bg-blue-50/75 text-blue-900 shadow-sm font-semibold' 
+                    : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700'
+                }`;
+                optBtn.onclick = () => selectOption(idx);
+
+                optBtn.innerHTML = `
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center font-bold shrink-0 text-sm ${
+                        isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 border border-slate-300'
+                    }">${alphabet[idx]}</span>
+                    <span class="text-xs sm:text-sm leading-snug">${opt}</span>
+                `;
+                container.appendChild(optBtn);
+            });
+
+            // Sinkronisasi status tombol ragu-ragu
+            const btnRagu = document.getElementById('btn-ragu');
+            if (raguAnswers[currentQuestionIndex]) {
+                btnRagu.className = "flex items-center gap-1.5 px-3.5 py-2.5 bg-amber-500 text-white hover:bg-amber-600 rounded-lg text-xs font-bold transition select-none";
+            } else {
+                btnRagu.className = "flex items-center gap-1.5 px-3.5 py-2.5 bg-amber-100 text-amber-800 hover:bg-amber-200 rounded-lg text-xs font-bold transition select-none";
+            }
+
+            // Atur Disabled Button navigasi pinggir
+            document.getElementById('btn-prev').disabled = (currentQuestionIndex === 0);
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                document.getElementById('btn-next').innerHTML = `Selesai <i data-lucide="check" class="w-4 h-4"></i>`;
+            } else {
+                document.getElementById('btn-next').innerHTML = `Selanjutnya <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+            }
+            lucide.createIcons();
+        }
+
+        // Memilih salah satu opsi jawaban
+        function selectOption(optIndex) {
+            studentAnswers[currentQuestionIndex] = optIndex;
+            renderQuestion();
+            updateProgress();
+            buildQuestionGrid();
+        }
+
+        // Navigasi Maju/Mundur
+        function navigatePrev() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function navigateNext() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                // Jika sudah di nomor paling akhir dan klik lanjut, arahkan ke popup submit
+                promptFinishExam();
+            }
+        }
+
+        // Mengganti status ragu-ragu
+        function toggleRagu() {
+            raguAnswers[currentQuestionIndex] = !raguAnswers[currentQuestionIndex];
+            renderQuestion();
+            buildQuestionGrid();
+        }
+
+        // Lompat ke nomor soal spesifik
+        function jumpToQuestion(idx) {
+            currentQuestionIndex = idx;
+            renderQuestion();
+        }
+
+        // Update Bar Progress Atas
+        function updateProgress() {
+            const filledCount = studentAnswers.filter(ans => ans !== null).length;
+            const percent = Math.round((filledCount / questions.length) * 100);
+            
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').innerText = `${filledCount} / 50 Terjawab`;
+            document.getElementById('progress-percent').innerText = `${percent}%`;
+            document.getElementById('filled-status').innerText = `${filledCount} / 50`;
+        }
+
+        // Membangun navigasi grid angka 1-50
+        function buildQuestionGrid() {
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < questions.length; i++) {
+                const btn = document.createElement('button');
+                btn.onclick = () => jumpToQuestion(i);
+                
+                const isCurrent = i === currentQuestionIndex;
+                const isFilled = studentAnswers[i] !== null;
+                const isRagu = raguAnswers[i];
+
+                let bgClass = "bg-white border-slate-300 text-slate-700 hover:bg-slate-50";
+                
+                if (isFilled) {
+                    bgClass = "bg-blue-600 border-blue-600 text-white hover:bg-blue-700";
+                }
+                if (isRagu) {
+                    bgClass = "bg-amber-500 border-amber-500 text-white hover:bg-amber-600";
+                }
+                if (isCurrent) {
+                    bgClass = "bg-blue-100 border-blue-600 text-blue-900 ring-2 ring-blue-400 font-bold";
+                }
+
+                btn.className = `h-10 text-center font-bold text-xs rounded-lg border transition ${bgClass}`;
+                btn.innerText = i + 1;
+                grid.appendChild(btn);
+            }
+        }
+
+        // ----------------- SUBMIT UJIAN -----------------
+        function promptFinishExam() {
+            const unfilledIndices = [];
+            studentAnswers.forEach((ans, idx) => {
+                if (ans === null) unfilledIndices.push(idx + 1);
+            });
+
+            const warningBox = document.getElementById('unanswered-warning');
+            const countText = document.getElementById('unanswered-count-text');
+
+            if (unfilledIndices.length > 0) {
+                // Ada soal belum diisi
+                warningBox.classList.remove('hidden');
+                countText.innerText = `Masih ada ${unfilledIndices.length} soal yang BELUM dikerjakan (Nomor: ${unfilledIndices.join(', ')}).`;
+            } else {
+                warningBox.classList.add('hidden');
+            }
+
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // Submit Final (Bisa dipicu oleh klik selesai, waktu habis, atau diskualifikasi)
+        async function forceSubmitExam(disqualified = false) {
+            examFinished = true;
+            clearInterval(examTimer);
+            stopMediaRecording();
+            closeConfirmModal();
+
+            // Sembunyikan bagian ujian, tampilkan hasil
+            document.getElementById('section-exam').classList.add('hidden');
+            document.getElementById('header-status').classList.add('hidden');
+            document.getElementById('section-result').classList.remove('hidden');
+
+            // Hitung Skor
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            questions.forEach((q, idx) => {
+                if (studentAnswers[idx] === q.correct) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+            });
+
+            let finalScore = disqualified ? 0 : correctCount * 2; // Setiap soal bernilai 2 poin
+
+            // Isi Lembar Hasil UI
+            const name = document.getElementById('student-name').value;
+            const cls = document.getElementById('student-class').value;
+
+            document.getElementById('res-student-name').innerText = name;
+            document.getElementById('res-student-class').innerText = cls;
+            document.getElementById('res-correct-count').innerText = correctCount;
+            document.getElementById('res-wrong-count').innerText = wrongCount;
+            document.getElementById('res-score').innerText = finalScore;
+
+            // Status kecurangan
+            const cheatStatusEl = document.getElementById('res-cheat-status');
+            if (disqualified) {
+                cheatStatusEl.innerText = "DIDISKUALIFIKASI";
+                cheatStatusEl.className = "text-sm font-extrabold mt-1.5 text-red-600 bg-red-100 py-1 rounded border border-red-300";
+            } else if (violationsCount > 0) {
+                cheatStatusEl.innerText = `${violationsCount} Kali Pelanggaran`;
+                cheatStatusEl.className = "text-sm font-extrabold mt-1.5 text-amber-700 bg-amber-50 py-1 rounded border border-amber-300";
+            } else {
+                cheatStatusEl.innerText = "BERSIH (JUJUR)";
+                cheatStatusEl.className = "text-sm font-extrabold mt-1.5 text-emerald-700 bg-emerald-50 py-1 rounded border border-emerald-300";
+            }
+
+            // Tulis Log Pelanggaran Detail ke UI
+            const logList = document.getElementById('violation-log-list');
+            logList.innerHTML = '';
+            if (violationLogs.length === 0) {
+                logList.innerHTML = '<li>Siswa tidak melakukan tindakan mencurigakan. Terdeteksi patuh.</li>';
+            } else {
+                violationLogs.forEach(log => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `Pukul <strong>${log.time}</strong>: ${log.type}`;
+                    logList.appendChild(li);
+                });
+            }
+
+            // Siapkan tombol unduh rekaman lokal
+            setupVideoDownloadButton();
+
+            // Render Pembahasan Soal
+            renderAnswerReview();
+
+            // Kirim Data Ujian ke Google Spreadsheet jika URL Diisi
+            if (SPREADSHEET_WEB_APP_URL) {
+                await sendDataToGoogleSheet(SPREADSHEET_WEB_APP_URL, name, cls, correctCount, wrongCount, finalScore, disqualified);
+            }
+        }
+
+        // Menampilkan log rincian pelanggaran
+        function showViolationLogs() {
+            document.getElementById('violation-log-box').classList.toggle('hidden');
+        }
+
+        // Render analisis jawaban & pembahasan interaktif
+        function renderAnswerReview() {
+            const container = document.getElementById('review-questions-container');
+            container.innerHTML = '';
+            const alphabet = ['A', 'B', 'C', 'D'];
+
+            questions.forEach((q, idx) => {
+                const studentAnsIdx = studentAnswers[idx];
+                const isCorrect = studentAnsIdx === q.correct;
+                
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-xl border-2 ${isCorrect ? 'border-emerald-100 bg-emerald-50/20' : 'border-red-100 bg-red-50/10'}`;
+
+                let headerStatus = "";
+                if (studentAnsIdx === null) {
+                    headerStatus = `<span class="bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded text-[11px] font-bold">TIDAK DIJAWAB</span>`;
+                } else if (isCorrect) {
+                    headerStatus = `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded text-[11px] font-bold flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i> BENAR</span>`;
+                } else {
+                    headerStatus = `<span class="bg-red-100 text-red-800 px-2.5 py-0.5 rounded text-[11px] font-bold flex items-center gap-1"><i data-lucide="x" class="w-3.5 h-3.5"></i> SALAH</span>`;
+                }
+
+                // Bangun daftar opsi pilihan dengan tanda indikator
+                let optionsHtml = '';
+                q.options.forEach((opt, optIdx) => {
+                    let optClass = "text-slate-600 border border-slate-200 bg-white";
+                    let checkIcon = "";
+
+                    if (optIdx === q.correct) {
+                        optClass = "border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold";
+                        checkIcon = `<i data-lucide="check" class="w-4 h-4 text-emerald-600 inline ml-1"></i>`;
+                    } else if (optIdx === studentAnsIdx) {
+                        optClass = "border-red-500 bg-red-50 text-red-900 font-semibold";
+                        checkIcon = `<i data-lucide="x" class="w-4 h-4 text-red-600 inline ml-1"></i>`;
+                    }
+
+                    optionsHtml += `
+                        <div class="p-3 text-xs rounded-lg flex justify-between items-center ${optClass}">
+                            <span><strong>${alphabet[optIdx]}.</strong> ${opt}</span>
+                            ${checkIcon}
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center gap-2 mb-3">
+                        <span class="text-xs font-bold text-slate-400">SOAL ${idx + 1} • <span class="uppercase">${q.category}</span></span>
+                        ${headerStatus}
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-relaxed mb-4">${q.question}</p>
+                    <div class="space-y-2 mb-4">
+                        ${optionsHtml}
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-3 rounded-r-lg text-xs">
+                        <p class="font-bold text-blue-900 flex items-center gap-1"><i data-lucide="info" class="w-3.5 h-3.5"></i> Penjelasan / Alasan Jawaban Benar:</p>
+                        <p class="text-blue-800 mt-1 leading-relaxed">${q.reason}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // ----------------- API INTEGRASI GOOGLE SHEET -----------------
+        async function sendDataToGoogleSheet(url, name, cls, correct, wrong, score, disqualified) {
+            // Deskripsikan string pelanggaran terperinci
+            let violationSummary = "TIDAK ADA PELANGGARAN (Siswa Jujur)";
+            
+            if (violationsCount > 0) {
+                let statusText = disqualified ? "❌ DIDISKUALIFIKASI (Batas 3x Pelanggaran Tercapai)" : `⚠️ PERINGATAN (${violationsCount}x Pelanggaran)`;
+                
+                // Membuat list daftar urut dengan enter (\n) agar rapi di sel spreadsheet
+                let logDetails = violationLogs.map((l, index) => `${index + 1}. [${l.time}] : ${l.type}`).join("\n");
+                
+                violationSummary = `${statusText}\n\nRINCIAN PELANGGARAN:\n${logDetails}`;
+            }
+
+            // [PEMBARUAN]: Format Waktu Indonesia Barat (WIB) Lengkap
+            const dateOptions = {
+                timeZone: 'Asia/Jakarta',
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZoneName: 'short'
+            };
+            const waktuWIB = new Date().toLocaleString('id-ID', dateOptions);
+
+            const payload = {
+                nama: name,
+                kelas: cls,
+                benar: correct,
+                salah: wrong,
+                nilai: score,
+                pelanggaran: violationSummary,
+                jumlah_pelanggaran: violationsCount,
+                timestamp: waktuWIB // Menggunakan Waktu WIB yang diformat jelas
+            };
+
+            // Melakukan POST request ke Google Apps Script Web App
+            try {
+                let success = false;
+                let retries = 5;
+                let delay = 1000;
+
+                while (retries > 0 && !success) {
+                    try {
+                        const response = await fetch(url, {
+                            method: "POST",
+                            mode: "no-cors", 
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        success = true;
+                    } catch (err) {
+                        retries--;
+                        if (retries === 0) throw err;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Exponential backoff
+                    }
+                }
+                console.log("Data berhasil dikirim ke Spreadsheet.");
+            } catch (error) {
+                console.error("Gagal mengirim data ke spreadsheet:", error);
+            }
+        }
+    </script>
+</body>
+</html>
